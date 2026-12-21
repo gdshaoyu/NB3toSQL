@@ -1,0 +1,7 @@
+*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/NB3toSQL.cs
+!/build.cmd
+!/使用说明.txt

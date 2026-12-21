@@ -1,0 +1,27 @@
+NB3 → SQL  |  Windows，.NET Framework 4.5 或更高版本
+
+直接使用 NB3toSQL.exe 即可。工具离线运行，无需安装 Navicat、MySQL 或 Node.js。
+
+双击打开文件选择框，或把一个或多个 .nb3 拖到程序图标上。
+SQL 保存在备份旁，同名文件自动加 (1)、(2) 等编号。批量转换遇错停止。
+请预留足够空间。示例备份从 42 MiB 解压并转成约 592 MiB 的 SQL。
+
+PowerShell 用法
+  .\NB3toSQL.exe "D:\backup\demo.nb3"
+  .\NB3toSQL.exe "D:\backup\demo.nb3" "D:\out\demo.sql"
+指定的输出目录必须存在，指定的文件必须不存在。
+
+适用范围
+  适配未加密的 MySQL / MariaDB NB3 30100，已实测 MariaDB 样本。
+  仅处理平铺 TAR、GZIP 分片和特定行分隔符。每个分片压缩前后均限 256 MiB。
+  支持表、视图及存储例程。独立的触发器、额外索引 DDL 等暂不支持。
+  生成 UTF-8 SQL，按 MySQL 5.7 将建表语句内的 utf8mb3 替换为 utf8。
+  保留源视图和例程的 DEFINER。其他实例可能需要调整账号、权限或对象依赖。
+  工具检查分片校验值与记录数，不检查 SQL 是否安全。只导入来源可信的文件。
+
+导入时自行选择空库。程序不连接数据库，不自动建库或删库。
+使用 mysql 客户端在已选中的空库中执行以下命令，路径按需修改。
+  source D:/out/demo.sql
+SQL 末尾会逐表检查行数，仅当行数不符时返回差异记录。
+
+源码为 NB3toSQL.cs。在装有 64 位 .NET Framework 编译器的 Windows 上运行 build.cmd 可重新编译。
