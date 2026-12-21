@@ -1,27 +1,26 @@
-NB3 → SQL  |  Windows，.NET Framework 4.5 或更高版本
+NB3toSQL v0.2.0  |  Windows，.NET Framework 4.7.2 或更高版本
 
-直接使用 NB3toSQL.exe 即可。工具离线运行，无需安装 Navicat、MySQL 或 Node.js。
+双击 NB3toSQL.exe 打开图形界面，选择或拖入未加密的 MySQL / MariaDB NB3 30100 备份。
+不需要安装 Navicat、MySQL 客户端、Node.js 或其他驱动。
 
-双击打开文件选择框，或把一个或多个 .nb3 拖到程序图标上。
-SQL 保存在备份旁，同名文件自动加 (1)、(2) 等编号。批量转换遇错停止。
-请预留足够空间。示例备份从 42 MiB 解压并转成约 592 MiB 的 SQL。
-
-PowerShell 用法
+导出 SQL
+  默认将 UTF-8 SQL 保存在备份旁，可指定目录、批量处理。同名文件自动编号。
+  命令行和直接拖放到 EXE 图标仍执行导出。指定的输出文件不能已经存在。
   .\NB3toSQL.exe "D:\backup\demo.nb3"
   .\NB3toSQL.exe "D:\backup\demo.nb3" "D:\out\demo.sql"
-指定的输出目录必须存在，指定的文件必须不存在。
+  如需手动执行，请在 mysql 客户端选中空库，再运行 source D:/out/demo.sql
 
-适用范围
-  适配未加密的 MySQL / MariaDB NB3 30100，已实测 MariaDB 样本。
-  仅处理平铺 TAR、GZIP 分片和特定行分隔符。每个分片压缩前后均限 256 MiB。
-  支持表、视图及存储例程。独立的触发器、额外索引 DDL 等暂不支持。
-  生成 UTF-8 SQL，按 MySQL 5.7 将建表语句内的 utf8mb3 替换为 utf8。
-  保留源视图和例程的 DEFINER。其他实例可能需要调整账号、权限或对象依赖。
-  工具检查分片校验值与记录数，不检查 SQL 是否安全。只导入来源可信的文件。
+直接导入数据库
+  选择一个备份，填写主机、端口、用户名、密码和目标库名，然后测试连接。
+  默认导入已有空库。勾选“新建目标库”需要 CREATE 权限，遇到同名库会停止。
+  确认后，工具先预检文件，再执行 SQL 并逐表核对行数。导入不另存 SQL。
+  测试连接仅检查服务器登录。远程主机要求受信任的 TLS 1.2 证书且主机名匹配。
+  工具不保存密码。请使用仅具备目标库所需权限的账号，避免并发写入。
+  只导入可信备份。DDL 无法整体回滚，失败可能留下部分对象，请先检查再重试。
 
-导入时自行选择空库。程序不连接数据库，不自动建库或删库。
-使用 mysql 客户端在已选中的空库中执行以下命令，路径按需修改。
-  source D:/out/demo.sql
-SQL 末尾会逐表检查行数，仅当行数不符时返回差异记录。
-
-源码为 NB3toSQL.cs。在装有 64 位 .NET Framework 编译器的 Windows 上运行 build.cmd 可重新编译。
+兼容范围
+  面向 MySQL 5.7，建表语句中的 utf8mb3 会替换为 utf8。保留原始 DEFINER。
+  处理表、数据、正整数 AutoIncrement、视图、存储例程、TriggerDDL 和 Trigger 对象。
+  触发器在数据之后创建。独立 SubDDL、IndexDDL 和加密文件暂不支持。
+  自增值受服务器和已有最大 ID 约束。跨库引用、外键依赖与账号权限可能需要手动调整。
+  详情见 https://github.com/gdshaoyu/NB3toSQL

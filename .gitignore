@@ -3,5 +3,16 @@
 !/README.md
 !/LICENSE
 !/NB3toSQL.cs
+!/MainForm.cs
+!/Database.cs
+!/NB3toSQL.csproj
+!/packages.lock.json
+!/THIRD-PARTY-NOTICES.txt
 !/build.cmd
 !/使用说明.txt
+!/tests/
+!/tests/Smoke.cs
+!/tests/fixture.js
+!/docs/
+!/docs/export.png
+!/docs/import.png
